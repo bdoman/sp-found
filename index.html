@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Found Something?</title>
+  <meta name="robots" content="noindex, nofollow">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:           #0C0B09;
+      --bg-mid:       #111009;
+      --text:         #EDE9E3;
+      --text-muted:   #7A7771;
+      --accent:       #E8924A;
+      --accent-glow:  rgba(232, 146, 74, 0.14);
+      --accent-dim:   rgba(232, 146, 74, 0.06);
+      --border:       #232119;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body:    'Inter', -apple-system, sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      /* Subtle dot grid — like map graph paper */
+      background-image: radial-gradient(circle, rgba(255,255,255,0.038) 1px, transparent 1px);
+      background-size: 26px 26px;
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 28px 56px;
+    }
+
+    /* ─────────────────────────────────────────
+       PING SECTION
+    ───────────────────────────────────────── */
+
+    .ping-section {
+      position: relative;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      /* Clip rings so they don't cause horizontal scroll */
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeIn 0.4s ease forwards 0.05s;
+    }
+
+    /* Faint crosshair lines centered on the pin */
+    .ping-section::before,
+    .ping-section::after {
+      content: '';
+      position: absolute;
+      background: var(--accent);
+      opacity: 0.08;
+      pointer-events: none;
+    }
+    .ping-section::before {
+      /* Horizontal line */
+      width: 100%;
+      height: 1px;
+      top: 50%;
+      left: 0;
+    }
+    .ping-section::after {
+      /* Vertical line */
+      width: 1px;
+      height: 100%;
+      left: 32px; /* aligns with pin center */
+      top: 0;
+    }
+
+    .ping-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      /* Shift left so rings appear to emanate from a left-anchored pin */
+      margin-left: 0;
+    }
+
+    /* Pulsing rings */
+    .ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      margin: -32px 0 0 -32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      animation: ping 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+      opacity: 0;
+    }
+    .ring:nth-child(2) { animation-delay: 0.87s; }
+    .ring:nth-child(3) { animation-delay: 1.74s; }
+
+    @keyframes ping {
+      0%   { transform: scale(0.15); opacity: 0.75; }
+      80%  { opacity: 0.05; }
+      100% { transform: scale(5.5);  opacity: 0; }
+    }
+
+    /* Amber glow behind the pin */
+    .pin-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      margin: -32px 0 0 -32px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,146,74,0.35) 0%, transparent 70%);
+      animation: glow-pulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.6; }
+      50%       { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* The pin itself */
+    .pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -58%);
+      z-index: 2;
+      filter: drop-shadow(0 2px 12px rgba(232,146,74,0.5));
+      animation: pin-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 0.3s;
+      opacity: 0;
+      transform-origin: center bottom;
+    }
+
+    @keyframes pin-drop {
+      0%   { opacity: 0; transform: translate(-50%, -90%) scale(0.6); }
+      100% { opacity: 1; transform: translate(-50%, -58%) scale(1); }
+    }
+
+    /* ─────────────────────────────────────────
+       TEXT CONTENT
+    ───────────────────────────────────────── */
+
+    .eyebrow {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.45s;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(42px, 12vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 22px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.6s;
+    }
+
+    .body-copy {
+      font-weight: 300;
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.75s;
+    }
+
+    .divider {
+      width: 36px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.88s;
+    }
+
+    /* ─────────────────────────────────────────
+       FORM SECTION
+    ───────────────────────────────────────── */
+
+    .form-section {
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.05s;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .tally-wrap {
+      width: 100%;
+      min-height: 320px;
+    }
+
+    .tally-wrap iframe {
+      width: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+
+    .footer {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 1.25s;
+    }
+
+    .footer p {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 1px;
+      transition: color 0.18s ease;
+    }
+
+    .footer a:hover {
+      color: var(--accent);
+    }
+
+    /* ─────────────────────────────────────────
+       KEYFRAMES
+    ───────────────────────────────────────── */
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+
+    @media (max-width: 360px) {
+      .container { padding: 0 20px 44px; }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        align-items: center;
+        padding: 60px 20px;
+        min-height: 100vh;
+      }
+      .container {
+        padding: 0 52px 64px;
+      }
+      .ping-section {
+        height: 220px;
+      }
+      /* Shift crosshair vertical to match wider container padding */
+      .ping-section::after {
+        left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<main class="container">
+
+  <!-- ── Map ping animation ── -->
+  <div class="ping-section" aria-hidden="true">
+    <div class="ping-wrap">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="pin-glow"></div>
+      <div class="pin">
+        <!-- Location pin SVG -->
+        <svg width="28" height="36" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 0C6.268 0 0 6.268 0 14C0 24.5 14 36 14 36C14 36 28 24.5 28 14C28 6.268 21.732 0 14 0Z" fill="#E8924A"/>
+          <circle cx="14" cy="14" r="5.5" fill="#0C0B09"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Eyebrow ── -->
+  <p class="eyebrow">You found something</p>
+
+  <!-- ── Headline ── -->
+  <h1 class="headline">This belongs<br>to Brandon.</h1>
+
+  <!-- ── Body copy ── -->
+  <p class="body-copy">
+    Hey — if you're reading this, you probably picked up something of mine. Thanks for taking a moment to look it up. Fill in your contact info below and I'll get back to you as soon as I can.
+  </p>
+
+  <!-- ── Divider ── -->
+  <div class="divider" role="presentation"></div>
+
+  <!-- ── Tally form ──
+    Replace FORM_ID with your actual Tally form ID.
+    See setup instructions in the <head> comment block.
+  -->
+  <section class="form-section" aria-label="Contact form">
+    <span class="form-label">Drop me your info</span>
+    <div class="tally-wrap">
+      <iframe
+        data-tally-src="https://tally.so/embed/ob0pQN?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+        loading="lazy"
+        width="100%"
+        height="400"
+        frameborder="0"
+        marginheight="0"
+        marginwidth="0"
+        title="Contact Brandon">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- ── Email fallback ── -->
+  <footer class="footer">
+    <p>Or email me directly: <a href="mailto:brandon@strangersproject.com">brandon@strangersproject.com</a></p>
+  </footer>
+
+</main>
+
+<!-- Tally embed script — powers the iframe above, do not remove -->
+<script async src="https://tally.so/widgets/embed.js"></script>
+
+</body>
+</html>
